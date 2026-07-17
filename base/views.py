@@ -5,6 +5,7 @@ from django.contrib.auth import login, authenticate, logout
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.decorators import login_required
+from django.http import HttpResponseNotAllowed
 from .forms import RegisterForm, LoginForm, UserUpdateForm, ProfileUpdateForm
 from .models import Calculation, Subscription  # Import the Calculation and Subscription model
 
@@ -233,3 +234,22 @@ def subscribe(request):
         else:
             messages.error(request, 'Please enter a valid email address.')
     return redirect('calculator')
+
+
+
+# ----- NEW: Delete Calculation View -----
+@login_required
+def delete_calculation(request, pk):
+    """
+    Handles deletion of a single calculation entry.
+    - Only POST requests are allowed.
+    - Verifies that the logged-in user owns the calculation.
+    - Deletes the record and redirects to the history page with a success message.
+    """
+    if request.method != 'POST':
+        return HttpResponseNotAllowed(['POST'])
+    
+    calculation = get_object_or_404(Calculation, pk=pk, user=request.user)
+    calculation.delete()
+    messages.success(request, "Calculation deleted successfully.")
+    return redirect('history')

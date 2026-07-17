@@ -846,3 +846,28 @@ body {
         box-sizing: border-box;
     }
 }
+
+
+/* Delete button styling */
+.btn-delete,
+.btn-delete-mobile {
+    background: none;
+    border: none;
+    color: #dc3545;  /* Bootstrap danger color */
+    cursor: pointer;
+    transition: color 0.2s;
+    font-size: 1rem;
+    padding: 0.25rem 0.5rem;
+}
+
+.btn-delete:hover,
+.btn-delete-mobile:hover {
+    color: #a71d2a;
+}
+
+.btn-delete-mobile {
+    background: #f8d7da;
+    border-radius: 4px;
+    padding: 0.3rem 0.8rem;
+    font-weight: 500;
+}

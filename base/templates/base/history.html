@@ -17,6 +17,7 @@
                     <th>Expression</th>
                     <th>Result</th>
                     <th>Timestamp</th>
+                    <th>Action</th>   <!-- New column for delete -->
                 </tr>
             </thead>
             <tbody>
@@ -25,6 +26,17 @@
                     <td>{{ calc.num1 }} {{ calc.get_operation_symbol }} {{ calc.num2 }}</td>
                     <td>{{ calc.result }}</td>
                     <td>{{ calc.created_at|date:"M d, Y H:i" }}</td>
+                    <td>
+                        <!-- Delete button as a POST form -->
+                        <form method="post" action="{% url 'delete_calculation' calc.pk %}" 
+                              onsubmit="return confirm('Delete this calculation?');" 
+                              style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-delete" title="Delete">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </form>
+                    </td>
                 </tr>
                 {% endfor %}
             </tbody>
@@ -57,6 +69,16 @@
                         <i class="fas fa-clock"></i> Time:
                     </span>
                     <span class="card-value">{{ calc.created_at|date:"H:i" }}</span>
+                </div>
+                <!-- Delete button inside card -->
+                <div class="card-actions">
+                    <form method="post" action="{% url 'delete_calculation' calc.pk %}" 
+                          onsubmit="return confirm('Delete this calculation?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-delete-mobile">
+                            <i class="fas fa-trash-alt"></i> Delete
+                        </button>
+                    </form>
                 </div>
             </div>
         </div>
