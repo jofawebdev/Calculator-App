@@ -9,9 +9,10 @@ class CalculationAdmin(admin.ModelAdmin):
     - Filters by user and operation
     - Search by numbers and result
     - Read-only timestamp
+    - Now includes favourite status
     """
-    list_display = ('user', 'expression', 'result', 'created_at')
-    list_filter = ('user', 'operation')
+    list_display = ('user', 'expression', 'result', 'favourite', 'created_at')
+    list_filter = ('user', 'operation', 'favourite')
     search_fields = ('num1', 'num2', 'result')
     readonly_fields = ('created_at',)
     date_hierarchy = 'created_at'

@@ -4,10 +4,42 @@
 
 {% block content %}
 <div class="history-container">
-    <h1 class="history-header">
-        <i class="fas fa-history"></i> Calculation History
-    </h1>
-    
+    <div class="history-header-wrapper">
+        <h1 class="history-header">
+            <i class="fas fa-history"></i> Calculation History
+        </h1>
+        <!-- Clear All button (only visible if calculations exist) -->
+        {% if calculations %}
+        <form method="post" action="{% url 'clear_history' %}" 
+              onsubmit="return confirm('Are you sure you want to delete ALL your calculation history? This cannot be undone.');" 
+              class="clear-all-form">
+            {% csrf_token %}
+            <button type="submit" class="btn-clear-all">
+                <i class="fas fa-trash-alt"></i> Clear All
+            </button>
+        </form>
+        {% endif %}
+    </div>
+
+    <!-- Search Bar -->
+    <div class="history-search">
+        <form method="get" action="{% url 'history' %}" class="search-form">
+            <div class="search-wrapper">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" name="q" placeholder="Search by number, operation, or result..." 
+                       value="{{ search_query|default:'' }}" class="search-input">
+                <button type="submit" class="search-btn">
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+                {% if search_query %}
+                    <a href="{% url 'history' %}" class="search-clear" title="Clear search">
+                        <i class="fas fa-times-circle"></i>
+                    </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
     {% if calculations %}
     <!-- Table view for medium/large screens -->
     <div class="table-container">
@@ -17,7 +49,8 @@
                     <th>Expression</th>
                     <th>Result</th>
                     <th>Timestamp</th>
-                    <th>Action</th>   <!-- New column for delete -->
+                    <th>Favourite</th>
+                    <th>Action</th>
                 </tr>
             </thead>
             <tbody>
@@ -27,7 +60,20 @@
                     <td>{{ calc.result }}</td>
                     <td>{{ calc.created_at|date:"M d, Y H:i" }}</td>
                     <td>
-                        <!-- Delete button as a POST form -->
+                        <!-- Toggle favourite button -->
+                        <form method="post" action="{% url 'toggle_favourite' calc.pk %}" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-favourite" title="Toggle favourite">
+                                {% if calc.favourite %}
+                                    <i class="fas fa-star" style="color: #f1c40f;"></i>
+                                {% else %}
+                                    <i class="far fa-star" style="color: #95a5a6;"></i>
+                                {% endif %}
+                            </button>
+                        </form>
+                    </td>
+                    <td>
+                        <!-- Delete button -->
                         <form method="post" action="{% url 'delete_calculation' calc.pk %}" 
                               onsubmit="return confirm('Delete this calculation?');" 
                               style="display:inline;">
@@ -70,10 +116,23 @@
                     </span>
                     <span class="card-value">{{ calc.created_at|date:"H:i" }}</span>
                 </div>
-                <!-- Delete button inside card -->
+                <!-- Card action buttons -->
                 <div class="card-actions">
+                    <!-- Favourite toggle -->
+                    <form method="post" action="{% url 'toggle_favourite' calc.pk %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-favourite-mobile">
+                            {% if calc.favourite %}
+                                <i class="fas fa-star"></i> Favourite
+                            {% else %}
+                                <i class="far fa-star"></i> Add
+                            {% endif %}
+                        </button>
+                    </form>
+                    <!-- Delete -->
                     <form method="post" action="{% url 'delete_calculation' calc.pk %}" 
-                          onsubmit="return confirm('Delete this calculation?');">
+                          onsubmit="return confirm('Delete this calculation?');" 
+                          style="display:inline;">
                         {% csrf_token %}
                         <button type="submit" class="btn-delete-mobile">
                             <i class="fas fa-trash-alt"></i> Delete
@@ -90,10 +149,10 @@
     <div class="pagination-container">
         <div class="pagination">
             {% if page_obj.has_previous %}
-                <a href="?page=1" class="page-link">
+                <a href="?page=1{% if search_query %}&q={{ search_query }}{% endif %}" class="page-link">
                     <i class="fas fa-angle-double-left"></i> First
                 </a>
-                <a href="?page={{ page_obj.previous_page_number }}" class="page-link">
+                <a href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}" class="page-link">
                     <i class="fas fa-angle-left"></i> Prev
                 </a>
             {% endif %}
@@ -103,10 +162,10 @@
             </span>
             
             {% if page_obj.has_next %}
-                <a href="?page={{ page_obj.next_page_number }}" class="page-link">
+                <a href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}" class="page-link">
                     Next <i class="fas fa-angle-right"></i>
                 </a>
-                <a href="?page={{ page_obj.paginator.num_pages }}" class="page-link">
+                <a href="?page={{ page_obj.paginator.num_pages }}{% if search_query %}&q={{ search_query }}{% endif %}" class="page-link">
                     Last <i class="fas fa-angle-double-right"></i>
                 </a>
             {% endif %}

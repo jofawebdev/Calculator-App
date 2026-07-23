@@ -2,7 +2,7 @@ from django.urls import path
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib.auth import views as auth_views
-from .views import CalculatorView, RegisterView, LoginView, logout_view, HistoryView, profile, subscribe, delete_calculation  # import the class based-view
+from .views import CalculatorView, RegisterView, LoginView, logout_view, HistoryView, profile, subscribe, delete_calculation, toggle_favourite, clear_history  # import the class based-view and New Views
 
 urlpatterns = [
     # Home calculator view: Single endpoint handling both form display (GET) and calculation (POST)
@@ -10,10 +10,10 @@ urlpatterns = [
 
     # View for user's calculation history 
     path('history/', HistoryView.as_view(), name='history'),
-    
-    # Delete a specific calculation (must be POST)
     path('history/delete/<int:pk>/', delete_calculation, name='delete_calculation'),
-
+    path('history/toggle-favourite/<int:pk>/', toggle_favourite, name='toggle_favourite'),
+    path('history/clear/', clear_history, name='clear_history'),
+    
     # View for user profile
     path('profile/', profile, name='profile'),
     

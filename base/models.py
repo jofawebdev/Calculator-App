@@ -19,6 +19,11 @@ class Calculation(models.Model):
     result = models.FloatField()
     created_at = models.DateTimeField(auto_now_add=True)
     
+    
+    # NEW: Favourite field to allow users to bookmark important calculations
+    favourite = models.BooleanField(default=False, help_text="Mark this calculation as a favourite")
+    
+    
     class Meta:
         ordering = ['-created_at'] # Most recent first
         verbose_name = "Calculation History"

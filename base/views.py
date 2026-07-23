@@ -6,6 +6,7 @@ from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseNotAllowed
+from django.db.models import Q
 from .forms import RegisterForm, LoginForm, UserUpdateForm, ProfileUpdateForm
 from .models import Calculation, Subscription  # Import the Calculation and Subscription model
 
@@ -111,6 +112,9 @@ class HistoryView(LoginRequiredMixin, ListView):
     View to display calculation history for authenticated users.
     Requires login - redirects to login page if not authenticated.
     Displays paginated list of user's calculations (most recent first).
+    Supports:
+    - Search/filter via 'q' GET parameter across numbers, operation, and result.
+    - Favourite status is displayed and toggleable via separate view.
     """
     model = Calculation
     template_name = 'base/history.html'
@@ -122,10 +126,39 @@ class HistoryView(LoginRequiredMixin, ListView):
         Return filtered queryset:
         - Only current user's calculations
         - Ordered by most recent first
+        - Apply search filter if 'q' is present in GET parameters
         """
-        return Calculation.objects.filter(
-            user=self.request.user
-        ).order_by('-created_at')
+        queryset = Calculation.objects.filter(user=self.request.user).order_by('-created_at')
+        
+        # Search functionality: filter by expression or result
+        search_query = self.request.GET.get('q', '').strip()
+        if search_query:
+            # Build a Q object to search across num1, num2, result (as string), and operation display
+            q_filter = (
+                Q(num1__icontains=search_query) |
+                Q(num2__icontains=search_query) |
+                Q(result__icontains=search_query) |
+                Q(operation__icontains=search_query)
+            )
+            # Additional search for operation symbols or names if needed
+            # Since operation is stored as 'add', 'subtract', etc., we also search by display name.
+            # We'll map the search term to possible operation choices if it matches.
+            operation_display_map = {display.lower(): key for key, display in Calculation.OPERATION_CHOICES}
+            if search_query.lower() in operation_display_map:
+                q_filter |= Q(operation=operation_display_map[search_query.lower()])
+            
+            queryset = queryset.filter(q_filter)
+        
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        """
+        Add the search query to the context so the template can persist it
+        in pagination links and display it in the search input.
+        """
+        context = super().get_context_data(**kwargs)
+        context['search_query'] = self.request.GET.get('q', '')
+        return context
 
 
 class RegisterView(View):
@@ -252,4 +285,44 @@ def delete_calculation(request, pk):
     calculation = get_object_or_404(Calculation, pk=pk, user=request.user)
     calculation.delete()
     messages.success(request, "Calculation deleted successfully.")
+    return redirect('history')
+
+
+
+# ----- NEW: Toggle favourite status -----
+@login_required
+def toggle_favourite(request, pk):
+    """
+    Toggle the favourite flag of a calculation.
+    - Only POST requests allowed.
+    - Verifies ownership.
+    - Redirects back to the history page.
+    """
+    if request.method != 'POST':
+        return HttpResponseNotAllowed(['POST'])
+
+    calculation = get_object_or_404(Calculation, pk=pk, user=request.user)
+    calculation.favourite = not calculation.favourite
+    calculation.save()
+    
+    status = "added to" if calculation.favourite else "removed from"
+    messages.success(request, f"Calculation {status} favourites.")
+    return redirect('history')
+
+
+# ----- NEW: Clear all history -----
+@login_required
+def clear_history(request):
+    """
+    Delete all calculations belonging to the authenticated user.
+    - Only POST requests allowed.
+    - Requires confirmation via JS dialog on the frontend.
+    - Redirects to the history page with a success message.
+    """
+    if request.method != 'POST':
+        return HttpResponseNotAllowed(['POST'])
+
+    count = Calculation.objects.filter(user=request.user).count()
+    Calculation.objects.filter(user=request.user).delete()
+    messages.success(request, f"All {count} calculations have been cleared.")
     return redirect('history')
