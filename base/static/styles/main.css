@@ -1,22 +1,46 @@
-/* ===== BASE STYLES ===== */
+/* =====================================================================
+   DJANGO CALCULATOR – MAIN STYLESHEET
+   =====================================================================
+   This file contains all styles for the Django Calculator App.
+   It is organised into logical sections:
+   1.  CSS Variables & Base
+   2.  Navigation Bar
+   3.  Main Content & Calculator Card
+   4.  Footer
+   5.  History Page (Table, Cards, Pagination, Search, Clear All)
+   6.  Favourites & Delete Buttons (desktop + mobile)
+   7.  Export Dropdown
+   8.  Note Editing & Modal
+   9.  Theme Toggle
+   10. Dark Mode Overrides (full contrast)
+   11. Responsive Adjustments
+   ===================================================================== */
+
+/* ===== 1. CSS VARIABLES & BASE ===== */
 :root {
+    /* Brand colours */
     --primary: #4361ee;
     --primary-dark: #3a0ca3;
     --secondary: #4cc9f0;
     --error: #f72585;
     --success: #2ec4b6;
     --warning: #ff9f1c;
+
+    /* Neutral palette (light theme) */
     --dark: #2b2d42;
     --darker: #1d1e2c;
     --light: #f8f9fa;
     --lighter: #ffffff;
     --gray: #adb5bd;
     --gray-light: #e9ecef;
+
+    /* Effects */
     --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
     --nav-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
     --transition: all 0.3s ease;
 }
 
+/* Reset & base */
 * {
     margin: 0;
     padding: 0;
@@ -37,7 +61,7 @@ body {
     flex-direction: column;
 }
 
-/* ===== NAVIGATION BAR ===== */
+/* ===== 2. NAVIGATION BAR ===== */
 .navbar {
     background-color: var(--lighter);
     box-shadow: var(--nav-shadow);
@@ -73,6 +97,7 @@ body {
 .navbar-links {
     display: flex;
     gap: 1.5rem;
+    align-items: center;
 }
 
 .nav-link {
@@ -106,7 +131,36 @@ body {
     color: var(--dark);
 }
 
-/* ===== MAIN CONTENT ===== */
+/* User links */
+.user-links {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-left: auto;
+}
+
+.welcome-msg {
+    color: #007bff;
+    font-size: 0.9rem;
+    opacity: 0.8;
+}
+
+/* Theme toggle button (inside navbar) */
+.theme-toggle {
+    background: none;
+    border: none;
+    font-size: 1.2rem;
+    color: var(--dark);
+    cursor: pointer;
+    padding: 0.25rem 0.5rem;
+    transition: color 0.2s;
+}
+
+.theme-toggle:hover {
+    color: var(--primary);
+}
+
+/* ===== 3. MAIN CONTENT & CALCULATOR ===== */
 .main-content {
     flex: 1;
     padding: 2rem 1rem;
@@ -121,7 +175,7 @@ body {
     margin: 0 auto;
 }
 
-/* ===== CALCULATOR CARD ===== */
+/* Calculator card */
 .calculator-card {
     background: var(--lighter);
     border-radius: 20px;
@@ -190,6 +244,8 @@ body {
     border-radius: 12px;
     font-size: 1.1rem;
     transition: var(--transition);
+    background-color: var(--lighter);
+    color: var(--dark);
 }
 
 .input-group input:focus,
@@ -215,7 +271,6 @@ body {
 
 .operation-selector select {
     appearance: none;
-    background-color: var(--lighter);
     cursor: pointer;
 }
 
@@ -253,7 +308,7 @@ body {
     border-left: 4px solid var(--error);
 }
 
-/* ===== FOOTER STYLES ===== */
+/* ===== 4. FOOTER ===== */
 .app-footer {
     background: var(--darker);
     color: var(--light);
@@ -409,94 +464,19 @@ body {
     font-size: 0.8rem;
 }
 
-/* ===== RESPONSIVE DESIGN ===== */
-@media (max-width: 768px) {
-    .navbar-links {
-        position: absolute;
-        top: 70px;
-        left: 0;
-        right: 0;
-        background: var(--lighter);
-        flex-direction: column;
-        padding: 1rem;
-        box-shadow: var(--nav-shadow);
-        display: none;
-    }
-    
-    .mobile-menu-btn {
-        display: block;
-    }
-    
-    .calculator-form {
-        padding: 20px;
-    }
-    
-    .current-value {
-        font-size: 2.5rem;
-    }
-    
-    .footer-container {
-        grid-template-columns: 1fr;
-    }
-}
-
-@media (max-width: 480px) {
-    .navbar-container {
-        padding: 1rem;
-    }
-    
-    .calculator-display {
-        padding: 15px;
-    }
-    
-    .current-value {
-        font-size: 2rem;
-    }
-}
-
-/* Add to existing main.css */
-.user-links {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    margin-left: auto;
-}
-
-.welcome-msg {
-    color: #007bff;
-    font-size: 0.9rem;
-    opacity: 0.8;
-}
-
-@media (max-width: 768px) {
-    .user-links {
-        margin-left: 0;
-        margin-top: 1rem;
-        width: 100%;
-        justify-content: center;
-    }
-    
-    .navbar-links {
-        flex-direction: column;
-    }
-}
-
-/* ======================
-   History Page Styles
-   ====================== */
-
+/* ===== 5. HISTORY PAGE ===== */
 .history-container {
     max-width: 1200px;
     margin: 2rem auto;
     padding: 1.5rem;
-    background: #fff;
+    background: var(--lighter);
     border-radius: 12px;
-    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
 }
 
 .history-header {
     text-align: center;
-    color: #2c3e50;
+    color: var(--dark);
     margin-bottom: 1.5rem;
     font-weight: 600;
     display: flex;
@@ -506,12 +486,119 @@ body {
     font-size: 1.8rem;
 }
 
-/* Table styles for medium and large screens */
+/* Header wrapper (title + actions) */
+.history-header-wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.history-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+}
+
+/* Clear All button */
+.btn-clear-all {
+    background: #dc3545;
+    color: #fff;
+    border: none;
+    padding: 0.5rem 1.2rem;
+    border-radius: 6px;
+    font-weight: 500;
+    transition: background 0.2s;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.btn-clear-all:hover {
+    background: #b02a37;
+}
+
+/* Search bar */
+.history-search {
+    margin-bottom: 2rem;
+}
+
+.search-form {
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+.search-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: #fff;
+    border: 2px solid #ddd;
+    border-radius: 50px;
+    padding: 0 1rem;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.search-wrapper:focus-within {
+    border-color: #007bff;
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+}
+
+.search-icon {
+    color: #aaa;
+    margin-right: 0.75rem;
+}
+
+.search-input {
+    flex: 1;
+    padding: 0.7rem 0;
+    border: none;
+    outline: none;
+    font-size: 1rem;
+    background: transparent;
+    color: var(--dark);
+}
+
+.search-btn {
+    background: #007bff;
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s;
+    flex-shrink: 0;
+}
+
+.search-btn:hover {
+    background: #0056b3;
+}
+
+.search-clear {
+    color: #dc3545;
+    margin-left: 0.5rem;
+    font-size: 1.2rem;
+    transition: color 0.2s;
+}
+
+.search-clear:hover {
+    color: #a71d2a;
+}
+
+/* History table */
 .table-container {
     overflow-x: auto;
     margin: 1.5rem 0;
     border-radius: 8px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
 }
 
 .history-table {
@@ -545,7 +632,7 @@ body {
     background-color: #f0f7ff;
 }
 
-/* Card styles for small screens */
+/* Mobile cards (hidden on larger screens) */
 .mobile-history-cards {
     display: none;
 }
@@ -553,7 +640,7 @@ body {
 .history-card {
     background: #fff;
     border-radius: 10px;
-    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
     margin-bottom: 1.2rem;
     overflow: hidden;
     transition: transform 0.3s ease, box-shadow 0.3s ease;
@@ -561,7 +648,7 @@ body {
 
 .history-card:hover {
     transform: translateY(-3px);
-    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
 }
 
 .card-header {
@@ -615,7 +702,7 @@ body {
     word-break: break-word;
 }
 
-/* Empty state styles */
+/* Empty state */
 .empty-history {
     text-align: center;
     padding: 3rem 1.5rem;
@@ -659,7 +746,7 @@ body {
     box-shadow: 0 6px 12px rgba(52, 152, 219, 0.3);
 }
 
-/* Pagination styles */
+/* Pagination */
 .pagination-container {
     margin-top: 2.5rem;
     display: flex;
@@ -689,7 +776,8 @@ body {
     border: 1px solid #dde4e9;
 }
 
-.page-link:hover, .page-link.active {
+.page-link:hover,
+.page-link.active {
     background: #3498db;
     color: white;
     border-color: #3498db;
@@ -710,268 +798,7 @@ body {
     border: 1px solid #e0e7ed;
 }
 
-/* ======================
-   Responsive Adjustments
-   ====================== */
-
-/* Medium screens (tablets) */
-@media (max-width: 991px) {
-    .history-container {
-        padding: 1.2rem;
-        margin: 1.5rem;
-    }
-    
-    .history-header {
-        font-size: 1.6rem;
-    }
-    
-    .history-table th,
-    .history-table td {
-        padding: 12px 14px;
-        font-size: 1rem;
-    }
-    
-    .empty-history {
-        padding: 2.5rem 1.2rem;
-    }
-}
-
-/* Small screens (large phones) */
-@media (max-width: 767px) {
-    .history-header {
-        font-size: 1.5rem;
-    }
-    
-    .history-table {
-        display: none;
-    }
-    
-    .mobile-history-cards {
-        display: block;
-    }
-    
-    .card-row {
-        flex-direction: column;
-        gap: 6px;
-        margin-bottom: 16px;
-    }
-    
-    .card-label {
-        min-width: 100%;
-        padding-bottom: 4px;
-        border-bottom: 1px dashed #e0e7ed;
-    }
-    
-    .empty-history {
-        padding: 2rem 1rem;
-        margin: 1.5rem 0;
-    }
-    
-    .empty-history i {
-        font-size: 3.5rem;
-    }
-    
-    .empty-history p {
-        font-size: 1.1rem;
-    }
-    
-    .pagination {
-        gap: 0.4rem;
-    }
-    
-    .page-link, .current-page {
-        padding: 8px 14px;
-        font-size: 0.95rem;
-    }
-}
-
-/* Extra small screens (phones) */
-@media (max-width: 479px) {
-    .history-container {
-        padding: 1rem;
-        margin: 1rem;
-        border-radius: 10px;
-    }
-    
-    .history-header {
-        font-size: 1.4rem;
-        gap: 0.6rem;
-    }
-    
-    .history-header i {
-        font-size: 1.2rem;
-    }
-    
-    .card-header {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 4px;
-    }
-    
-    .card-date {
-        font-size: 0.85rem;
-    }
-    
-    .card-body {
-        padding: 14px;
-    }
-    
-    .empty-history {
-        padding: 1.8rem 1rem;
-    }
-    
-    .empty-history i {
-        font-size: 3rem;
-    }
-    
-    .empty-history p {
-        font-size: 1rem;
-        margin-bottom: 1.8rem;
-    }
-    
-    .btn-calculate {
-        padding: 10px 22px;
-        font-size: 1rem;
-    }
-    
-    .pagination {
-        flex-direction: column;
-        align-items: center;
-        gap: 0.6rem;
-    }
-    
-    .page-link, .current-page {
-        width: 100%;
-        max-width: 260px;
-        box-sizing: border-box;
-    }
-}
-
-
-/* Delete button styling */
-.btn-delete,
-.btn-delete-mobile {
-    background: none;
-    border: none;
-    color: #dc3545;  /* Bootstrap danger color */
-    cursor: pointer;
-    transition: color 0.2s;
-    font-size: 1rem;
-    padding: 0.25rem 0.5rem;
-}
-
-.btn-delete:hover,
-.btn-delete-mobile:hover {
-    color: #a71d2a;
-}
-
-.btn-delete-mobile {
-    background: #f8d7da;
-    border-radius: 4px;
-    padding: 0.3rem 0.8rem;
-    font-weight: 500;
-}
-
-
-/* ===== History Header with Clear All ===== */
-.history-header-wrapper {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 1rem;
-    margin-bottom: 1.5rem;
-}
-
-.btn-clear-all {
-    background: #dc3545;
-    color: #fff;
-    border: none;
-    padding: 0.5rem 1.2rem;
-    border-radius: 6px;
-    font-weight: 500;
-    transition: background 0.2s;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-}
-
-.btn-clear-all:hover {
-    background: #b02a37;
-}
-
-/* ===== Search Bar ===== */
-.history-search {
-    margin-bottom: 2rem;
-}
-
-.search-form {
-    max-width: 500px;
-    margin: 0 auto;
-}
-
-.search-wrapper {
-    position: relative;
-    display: flex;
-    align-items: center;
-    background: #fff;
-    border: 2px solid #ddd;
-    border-radius: 50px;
-    padding: 0 1rem;
-    transition: border-color 0.3s, box-shadow 0.3s;
-}
-
-.search-wrapper:focus-within {
-    border-color: #007bff;
-    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
-}
-
-.search-icon {
-    color: #aaa;
-    margin-right: 0.75rem;
-}
-
-.search-input {
-    flex: 1;
-    padding: 0.7rem 0;
-    border: none;
-    outline: none;
-    font-size: 1rem;
-    background: transparent;
-}
-
-.search-btn {
-    background: #007bff;
-    color: #fff;
-    border: none;
-    border-radius: 50%;
-    width: 36px;
-    height: 36px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: background 0.2s;
-    flex-shrink: 0;
-}
-
-.search-btn:hover {
-    background: #0056b3;
-}
-
-.search-clear {
-    color: #dc3545;
-    margin-left: 0.5rem;
-    font-size: 1.2rem;
-    transition: color 0.2s;
-}
-
-.search-clear:hover {
-    color: #a71d2a;
-}
-
-/* ===== Favourite Button (Table) ===== */
+/* ===== 6. FAVOURITES & DELETE BUTTONS ===== */
 .btn-favourite {
     background: none;
     border: none;
@@ -989,7 +816,6 @@ body {
     transform: scale(0.9);
 }
 
-/* ===== Delete Button (Table) ===== */
 .btn-delete {
     background: none;
     border: none;
@@ -1004,7 +830,7 @@ body {
     color: #a71d2a;
 }
 
-/* ===== Card Actions (Mobile) ===== */
+/* Mobile card actions */
 .card-actions {
     display: flex;
     gap: 0.75rem;
@@ -1048,6 +874,586 @@ body {
     color: #fff;
 }
 
-/* ===== Pagination ===== */
-/* Pagination styles are already defined in your base CSS;
-   they work perfectly with the new search query persistence. */
+/* ===== 7. EXPORT DROPDOWN ===== */
+.export-dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+.btn-export {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 0.5rem 1.2rem;
+    border-radius: 6px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: background 0.2s;
+}
+
+.btn-export:hover {
+    background: var(--primary-dark);
+}
+
+.export-menu {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    min-width: 140px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 1000;
+    padding: 0.4rem 0;
+}
+
+.export-menu.show {
+    display: block;
+}
+
+.export-item {
+    display: block;
+    padding: 0.5rem 1rem;
+    color: var(--dark);
+    text-decoration: none;
+    transition: background 0.15s;
+    font-size: 0.95rem;
+}
+
+.export-item:hover {
+    background: var(--gray-light);
+}
+
+.export-item i {
+    margin-right: 0.5rem;
+    width: 1.2rem;
+    text-align: center;
+}
+
+/* ===== 8. NOTE EDITING & MODAL ===== */
+.btn-edit-note,
+.btn-edit-note-mobile {
+    background: none;
+    border: none;
+    color: var(--gray);
+    cursor: pointer;
+    padding: 0 4px;
+    transition: color 0.2s;
+    font-size: 0.9rem;
+}
+
+.btn-edit-note:hover,
+.btn-edit-note-mobile:hover {
+    color: var(--primary);
+}
+
+.note-preview {
+    color: var(--gray);
+    font-style: italic;
+    font-size: 0.95rem;
+}
+
+.note-empty {
+    color: var(--gray);
+    opacity: 0.5;
+}
+
+.note-text {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* Modal (Bootstrap overrides) */
+.modal-content {
+    background-color: white;
+    color: var(--dark);
+    border: 1px solid var(--gray-light);
+}
+
+.modal-header,
+.modal-footer {
+    border-color: var(--gray-light);
+}
+
+.modal .close {
+    color: var(--dark);
+}
+
+.modal .form-control {
+    background: white;
+    border-color: var(--gray-light);
+    color: var(--dark);
+}
+
+.modal .form-control:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+}
+
+/* ===== 9. RESPONSIVE ADJUSTMENTS ===== */
+@media (max-width: 991px) {
+    .history-container {
+        padding: 1.2rem;
+        margin: 1.5rem;
+    }
+    .history-header {
+        font-size: 1.6rem;
+    }
+    .history-table th,
+    .history-table td {
+        padding: 12px 14px;
+        font-size: 1rem;
+    }
+    .empty-history {
+        padding: 2.5rem 1.2rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .navbar-links {
+        position: absolute;
+        top: 70px;
+        left: 0;
+        right: 0;
+        background: var(--lighter);
+        flex-direction: column;
+        padding: 1rem;
+        box-shadow: var(--nav-shadow);
+        display: none;
+    }
+    .mobile-menu-btn {
+        display: block;
+    }
+    .user-links {
+        margin-left: 0;
+        margin-top: 1rem;
+        width: 100%;
+        justify-content: center;
+    }
+    .calculator-form {
+        padding: 20px;
+    }
+    .current-value {
+        font-size: 2.5rem;
+    }
+    .footer-container {
+        grid-template-columns: 1fr;
+    }
+    /* History: hide table, show cards */
+    .history-table {
+        display: none;
+    }
+    .mobile-history-cards {
+        display: block;
+    }
+    .card-row {
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 16px;
+    }
+    .card-label {
+        min-width: 100%;
+        padding-bottom: 4px;
+        border-bottom: 1px dashed #e0e7ed;
+    }
+}
+
+@media (max-width: 479px) {
+    .navbar-container {
+        padding: 1rem;
+    }
+    .calculator-display {
+        padding: 15px;
+    }
+    .current-value {
+        font-size: 2rem;
+    }
+    .history-container {
+        padding: 1rem;
+        margin: 1rem;
+        border-radius: 10px;
+    }
+    .history-header {
+        font-size: 1.4rem;
+        gap: 0.6rem;
+    }
+    .card-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+    .card-date {
+        font-size: 0.85rem;
+    }
+    .card-body {
+        padding: 14px;
+    }
+    .empty-history {
+        padding: 1.8rem 1rem;
+    }
+    .empty-history i {
+        font-size: 3rem;
+    }
+    .empty-history p {
+        font-size: 1rem;
+        margin-bottom: 1.8rem;
+    }
+    .btn-calculate {
+        padding: 10px 22px;
+        font-size: 1rem;
+    }
+    .pagination {
+        flex-direction: column;
+        align-items: center;
+        gap: 0.6rem;
+    }
+    .page-link,
+    .current-page {
+        width: 100%;
+        max-width: 260px;
+        box-sizing: border-box;
+    }
+}
+
+/* =====================================================================
+   10. DARK MODE OVERRIDES (full contrast, fully visible)
+   ===================================================================== */
+[data-theme="dark"] {
+    /* ---- Core colour palette ---- */
+    --dark: #e9ecef;          /* primary text */
+    --darker: #1a1a2e;        /* footer background */
+    --light: #2b2b40;         /* secondary backgrounds (cards, stripes) */
+    --lighter: #1e1e32;       /* main container background */
+    --gray: #8a8fa8;          /* secondary text, placeholders */
+    --gray-light: #3a3a5a;    /* borders */
+    --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    --nav-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+/* Global background */
+[data-theme="dark"] body {
+    background: #12121e;
+    color: var(--dark);
+}
+
+/* ---- Navbar ---- */
+[data-theme="dark"] .navbar {
+    background-color: #0f0f1f;
+    border-bottom: 1px solid #2a2a4a;
+}
+[data-theme="dark"] .navbar-brand span,
+[data-theme="dark"] .nav-link {
+    color: var(--light);
+}
+[data-theme="dark"] .nav-link:hover {
+    background-color: rgba(67, 97, 238, 0.2);
+    color: var(--secondary);
+}
+[data-theme="dark"] .nav-link.active {
+    background-color: var(--primary);
+    color: white;
+}
+[data-theme="dark"] .mobile-menu-btn {
+    color: var(--light);
+}
+[data-theme="dark"] .theme-toggle {
+    color: var(--light);
+}
+[data-theme="dark"] .theme-toggle:hover {
+    color: var(--secondary);
+}
+[data-theme="dark"] .welcome-msg {
+    color: #60a5fa;
+}
+
+/* ---- Main content ---- */
+[data-theme="dark"] .main-content {
+    background: #12121e;
+}
+
+/* ---- Calculator card ---- */
+[data-theme="dark"] .calculator-card {
+    background: var(--lighter);
+    border: 1px solid var(--gray-light);
+}
+[data-theme="dark"] .calculator-display {
+    background: linear-gradient(135deg, #1a1a3e, #0f0f2e);
+    color: white;
+}
+[data-theme="dark"] .calculator-display .welcome-message,
+[data-theme="dark"] .calculator-display .calculation-history {
+    color: #c0c0d0;
+}
+[data-theme="dark"] .calculator-form .input-group label {
+    color: var(--light);
+}
+[data-theme="dark"] .calculator-form input,
+[data-theme="dark"] .calculator-form .operation-selector select {
+    background: var(--lighter);
+    border-color: var(--gray-light);
+    color: var(--light);
+}
+[data-theme="dark"] .calculator-form input:focus,
+[data-theme="dark"] .calculator-form .operation-selector select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.3);
+}
+[data-theme="dark"] .calculator-form .error-message {
+    background: #3a1a2a;
+    color: #f72585;
+    border-left-color: #f72585;
+}
+
+/* ---- History container ---- */
+[data-theme="dark"] .history-container {
+    background: var(--lighter);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+    border: 1px solid var(--gray-light);
+}
+[data-theme="dark"] .history-header {
+    color: var(--light);
+}
+
+/* ---- History table ---- */
+[data-theme="dark"] .history-table th {
+    background: #2a2a4a;
+    color: white;
+    border-bottom: 2px solid #4a4a6a;
+}
+[data-theme="dark"] .history-table td {
+    border-bottom: 1px solid var(--gray-light);
+    color: var(--dark);
+}
+[data-theme="dark"] .history-table tr:nth-child(even) {
+    background-color: var(--light);
+}
+[data-theme="dark"] .history-table tr:hover {
+    background-color: #2a2a4a;
+}
+
+/* ---- Mobile cards ---- */
+[data-theme="dark"] .history-card {
+    background: var(--lighter);
+    border: 1px solid var(--gray-light);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+}
+[data-theme="dark"] .history-card .card-header {
+    background: #2a2a4a;
+    color: white;
+}
+[data-theme="dark"] .history-card .card-body {
+    background: var(--lighter);
+}
+[data-theme="dark"] .history-card .card-label {
+    color: var(--gray);
+}
+[data-theme="dark"] .history-card .card-value {
+    color: var(--dark);
+}
+
+/* ---- Empty state ---- */
+[data-theme="dark"] .empty-history {
+    background: var(--light);
+    color: var(--gray);
+}
+[data-theme="dark"] .empty-history i {
+    color: var(--gray);
+}
+[data-theme="dark"] .btn-calculate {
+    background: var(--primary);
+    color: white;
+}
+[data-theme="dark"] .btn-calculate:hover {
+    background: var(--primary-dark);
+}
+
+/* ---- Pagination ---- */
+[data-theme="dark"] .page-link {
+    background: var(--light);
+    border-color: var(--gray-light);
+    color: var(--light);
+}
+[data-theme="dark"] .page-link:hover {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+[data-theme="dark"] .current-page {
+    background: var(--lighter);
+    border-color: var(--gray-light);
+    color: var(--light);
+}
+
+/* ---- Search bar ---- */
+[data-theme="dark"] .search-wrapper {
+    background: var(--lighter);
+    border-color: var(--gray-light);
+}
+[data-theme="dark"] .search-wrapper:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.3);
+}
+[data-theme="dark"] .search-input {
+    color: var(--light);
+    background: transparent;
+}
+[data-theme="dark"] .search-input::placeholder {
+    color: var(--gray);
+}
+[data-theme="dark"] .search-icon {
+    color: var(--gray);
+}
+[data-theme="dark"] .search-clear {
+    color: #f72585;
+}
+[data-theme="dark"] .search-clear:hover {
+    color: #c0392b;
+}
+
+/* ---- Buttons (general) ---- */
+[data-theme="dark"] .btn-clear-all {
+    background: #e74c3c;
+    color: white;
+}
+[data-theme="dark"] .btn-clear-all:hover {
+    background: #c0392b;
+}
+[data-theme="dark"] .btn-export {
+    background: var(--primary);
+    color: white;
+}
+[data-theme="dark"] .btn-export:hover {
+    background: var(--primary-dark);
+}
+[data-theme="dark"] .btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+}
+[data-theme="dark"] .btn-primary:hover {
+    background: var(--primary-dark);
+    border-color: var(--primary-dark);
+}
+[data-theme="dark"] .btn-secondary {
+    background: var(--gray-light);
+    border-color: var(--gray-light);
+    color: var(--light);
+}
+[data-theme="dark"] .btn-secondary:hover {
+    background: #4a4a6a;
+    border-color: #4a4a6a;
+    color: white;
+}
+
+/* ---- Export dropdown ---- */
+[data-theme="dark"] .export-menu {
+    background: var(--lighter);
+    border-color: var(--gray-light);
+}
+[data-theme="dark"] .export-item {
+    color: var(--light);
+}
+[data-theme="dark"] .export-item:hover {
+    background: var(--light);
+    color: white;
+}
+
+/* ---- Favourite & Delete (mobile) ---- */
+[data-theme="dark"] .btn-favourite-mobile {
+    background: #2a2a3a;
+    border-color: #f1c40f;
+    color: #f1c40f;
+}
+[data-theme="dark"] .btn-favourite-mobile:hover {
+    background: #f1c40f;
+    color: #1a1a2e;
+}
+[data-theme="dark"] .btn-delete-mobile {
+    background: #3a1a2a;
+    border-color: #f72585;
+    color: #f72585;
+}
+[data-theme="dark"] .btn-delete-mobile:hover {
+    background: #f72585;
+    color: white;
+}
+
+/* ---- Note editing ---- */
+[data-theme="dark"] .btn-edit-note,
+[data-theme="dark"] .btn-edit-note-mobile {
+    color: var(--gray);
+}
+[data-theme="dark"] .btn-edit-note:hover,
+[data-theme="dark"] .btn-edit-note-mobile:hover {
+    color: var(--secondary);
+}
+[data-theme="dark"] .note-preview {
+    color: var(--gray);
+}
+
+/* ---- Modal ---- */
+[data-theme="dark"] .modal-content {
+    background: var(--lighter);
+    color: var(--light);
+    border-color: var(--gray-light);
+}
+[data-theme="dark"] .modal-header,
+[data-theme="dark"] .modal-footer {
+    border-color: var(--gray-light);
+}
+[data-theme="dark"] .modal .close {
+    color: var(--light);
+}
+[data-theme="dark"] .modal .form-control {
+    background: var(--light);
+    border-color: var(--gray-light);
+    color: var(--dark);
+}
+[data-theme="dark"] .modal .form-control:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.3);
+}
+
+/* ---- Footer ---- */
+[data-theme="dark"] .app-footer {
+    background: var(--darker);
+    border-top: 1px solid var(--gray-light);
+}
+[data-theme="dark"] .app-footer h4 {
+    color: var(--light);
+}
+[data-theme="dark"] .app-footer p,
+[data-theme="dark"] .app-footer ul li a {
+    color: var(--gray);
+}
+[data-theme="dark"] .app-footer ul li a:hover {
+    color: var(--secondary);
+}
+[data-theme="dark"] .app-footer .subscribe-form input {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+}
+[data-theme="dark"] .app-footer .subscribe-form input::placeholder {
+    color: var(--gray);
+}
+[data-theme="dark"] .app-footer .subscribe-form button {
+    background: var(--primary);
+    color: white;
+}
+[data-theme="dark"] .app-footer .subscribe-form button:hover {
+    background: var(--primary-dark);
+}
+[data-theme="dark"] .app-footer .copyright-section {
+    border-top-color: var(--gray-light);
+    color: var(--gray);
+}
+[data-theme="dark"] .app-footer .tech-badges span {
+    background: rgba(76, 201, 240, 0.15);
+    color: var(--secondary);
+}

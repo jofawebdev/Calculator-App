@@ -24,6 +24,10 @@ class Calculation(models.Model):
     favourite = models.BooleanField(default=False, help_text="Mark this calculation as a favourite")
     
     
+    # NEW: Notes field for user comments
+    notes = models.TextField(blank=True, null=True, help_text="Optional personal notes for this calculation")
+    
+    
     class Meta:
         ordering = ['-created_at'] # Most recent first
         verbose_name = "Calculation History"

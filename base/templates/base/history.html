@@ -1,32 +1,53 @@
 {% extends 'base/main.html' %}
 
+<!-- ===== PAGE TITLE ===== -->
 {% block title %}Calculation History | DjangoCalc{% endblock %}
 
+<!-- ===== MAIN CONTENT BLOCK ===== -->
 {% block content %}
+
 <div class="history-container">
+    <!-- HEADER: Title + Export + Clear All -->
     <div class="history-header-wrapper">
         <h1 class="history-header">
             <i class="fas fa-history"></i> Calculation History
         </h1>
-        <!-- Clear All button (only visible if calculations exist) -->
-        {% if calculations %}
-        <form method="post" action="{% url 'clear_history' %}" 
-              onsubmit="return confirm('Are you sure you want to delete ALL your calculation history? This cannot be undone.');" 
-              class="clear-all-form">
-            {% csrf_token %}
-            <button type="submit" class="btn-clear-all">
-                <i class="fas fa-trash-alt"></i> Clear All
-            </button>
-        </form>
-        {% endif %}
+        <div class="history-actions">
+            <!-- Export Dropdown -->
+            <div class="export-dropdown">
+                <button class="btn-export dropdown-toggle" data-toggle="export-menu">
+                    <i class="fas fa-download"></i> Export
+                </button>
+                <div class="export-menu" id="export-menu">
+                    <a href="{% url 'export_csv' %}{% if search_query %}?q={{ search_query }}{% endif %}" class="export-item">
+                        <i class="fas fa-file-csv"></i> CSV
+                    </a>
+                    <a href="{% url 'export_pdf' %}{% if search_query %}?q={{ search_query }}{% endif %}" class="export-item">
+                        <i class="fas fa-file-pdf"></i> PDF
+                    </a>
+                </div>
+            </div>
+
+            <!-- Clear All (only shown if there are calculations) -->
+            {% if calculations %}
+            <form method="post" action="{% url 'clear_history' %}" 
+                  onsubmit="return confirm('Are you sure you want to delete ALL your calculation history? This cannot be undone.');" 
+                  class="clear-all-form">
+                {% csrf_token %}
+                <button type="submit" class="btn-clear-all">
+                    <i class="fas fa-trash-alt"></i> Clear All
+                </button>
+            </form>
+            {% endif %}
+        </div>
     </div>
 
-    <!-- Search Bar -->
+    <!-- SEARCH BAR -->
     <div class="history-search">
         <form method="get" action="{% url 'history' %}" class="search-form">
             <div class="search-wrapper">
                 <i class="fas fa-search search-icon"></i>
-                <input type="text" name="q" placeholder="Search by number, operation, or result..." 
+                <input type="text" name="q" placeholder="Search by number, operation, result, or note..." 
                        value="{{ search_query|default:'' }}" class="search-input">
                 <button type="submit" class="search-btn">
                     <i class="fas fa-arrow-right"></i>
@@ -40,139 +61,170 @@
         </form>
     </div>
 
+    <!-- ===== HISTORY LIST ===== -->
     {% if calculations %}
-    <!-- Table view for medium/large screens -->
-    <div class="table-container">
-        <table class="history-table">
-            <thead>
-                <tr>
-                    <th>Expression</th>
-                    <th>Result</th>
-                    <th>Timestamp</th>
-                    <th>Favourite</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for calc in calculations %}
-                <tr>
-                    <td>{{ calc.num1 }} {{ calc.get_operation_symbol }} {{ calc.num2 }}</td>
-                    <td>{{ calc.result }}</td>
-                    <td>{{ calc.created_at|date:"M d, Y H:i" }}</td>
-                    <td>
-                        <!-- Toggle favourite button -->
+
+        <!-- Table View (desktop/tablet) -->
+        <div class="table-container">
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Expression</th>
+                        <th>Result</th>
+                        <th>Timestamp</th>
+                        <th>Favourite</th>
+                        <th>Notes</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for calc in calculations %}
+                    <tr>
+                        <!-- Expression -->
+                        <td>{{ calc.num1 }} {{ calc.get_operation_symbol }} {{ calc.num2 }}</td>
+                        <!-- Result -->
+                        <td>{{ calc.result }}</td>
+                        <!-- Timestamp -->
+                        <td>{{ calc.created_at|date:"M d, Y H:i" }}</td>
+                        <!-- Favourite toggle -->
+                        <td>
+                            <form method="post" action="{% url 'toggle_favourite' calc.pk %}" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-favourite" title="Toggle favourite">
+                                    {% if calc.favourite %}
+                                        <i class="fas fa-star" style="color: #f1c40f;"></i>
+                                    {% else %}
+                                        <i class="far fa-star" style="color: #95a5a6;"></i>
+                                    {% endif %}
+                                </button>
+                            </form>
+                        </td>
+                        <!-- Notes column with edit button -->
+                        <td>
+                            {% if calc.notes %}
+                                <span class="note-preview">{{ calc.notes|truncatechars:30 }}</span>
+                            {% else %}
+                                <span class="note-empty">—</span>
+                            {% endif %}
+                            <button class="btn-edit-note" data-calc-id="{{ calc.pk }}" data-notes="{{ calc.notes|default:'' }}">
+                                <i class="fas fa-pen"></i>
+                            </button>
+                        </td>
+                        <!-- Delete button -->
+                        <td>
+                            <form method="post" action="{% url 'delete_calculation' calc.pk %}" 
+                                  onsubmit="return confirm('Delete this calculation?');" 
+                                  style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-delete" title="Delete">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Card View (mobile) -->
+        <div class="mobile-history-cards">
+            {% for calc in calculations %}
+            <div class="history-card">
+                <div class="card-header">
+                    <span>Calculation #{{ forloop.counter }}</span>
+                    <span class="card-date">{{ calc.created_at|date:"M d, Y" }}</span>
+                </div>
+                <div class="card-body">
+                    <div class="card-row">
+                        <span class="card-label">
+                            <i class="fas fa-calculator"></i> Expression:
+                        </span>
+                        <span class="card-value">{{ calc.num1 }} {{ calc.get_operation_symbol }} {{ calc.num2 }}</span>
+                    </div>
+                    <div class="card-row">
+                        <span class="card-label">
+                            <i class="fas fa-equals"></i> Result:
+                        </span>
+                        <span class="card-value">{{ calc.result }}</span>
+                    </div>
+                    <div class="card-row">
+                        <span class="card-label">
+                            <i class="fas fa-clock"></i> Time:
+                        </span>
+                        <span class="card-value">{{ calc.created_at|date:"H:i" }}</span>
+                    </div>
+                    <div class="card-row">
+                        <span class="card-label">
+                            <i class="fas fa-sticky-note"></i> Notes:
+                        </span>
+                        <span class="card-value note-text">
+                            {% if calc.notes %}
+                                {{ calc.notes }}
+                            {% else %}
+                                <em>No notes</em>
+                            {% endif %}
+                            <button class="btn-edit-note-mobile" data-calc-id="{{ calc.pk }}" data-notes="{{ calc.notes|default:'' }}">
+                                <i class="fas fa-pen"></i>
+                            </button>
+                        </span>
+                    </div>
+                    <!-- Card actions -->
+                    <div class="card-actions">
                         <form method="post" action="{% url 'toggle_favourite' calc.pk %}" style="display:inline;">
                             {% csrf_token %}
-                            <button type="submit" class="btn-favourite" title="Toggle favourite">
+                            <button type="submit" class="btn-favourite-mobile">
                                 {% if calc.favourite %}
-                                    <i class="fas fa-star" style="color: #f1c40f;"></i>
+                                    <i class="fas fa-star"></i> Favourite
                                 {% else %}
-                                    <i class="far fa-star" style="color: #95a5a6;"></i>
+                                    <i class="far fa-star"></i> Add
                                 {% endif %}
                             </button>
                         </form>
-                    </td>
-                    <td>
-                        <!-- Delete button -->
                         <form method="post" action="{% url 'delete_calculation' calc.pk %}" 
                               onsubmit="return confirm('Delete this calculation?');" 
                               style="display:inline;">
                             {% csrf_token %}
-                            <button type="submit" class="btn-delete" title="Delete">
-                                <i class="fas fa-trash-alt"></i>
+                            <button type="submit" class="btn-delete-mobile">
+                                <i class="fas fa-trash-alt"></i> Delete
                             </button>
                         </form>
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-    
-    <!-- Card view for small screens -->
-    <div class="mobile-history-cards">
-        {% for calc in calculations %}
-        <div class="history-card">
-            <div class="card-header">
-                <span>Calculation #{{ forloop.counter }}</span>
-                <span class="card-date">{{ calc.created_at|date:"M d, Y" }}</span>
-            </div>
-            <div class="card-body">
-                <div class="card-row">
-                    <span class="card-label">
-                        <i class="fas fa-calculator"></i> Expression:
-                    </span>
-                    <span class="card-value">{{ calc.num1 }} {{ calc.get_operation_symbol }} {{ calc.num2 }}</span>
-                </div>
-                <div class="card-row">
-                    <span class="card-label">
-                        <i class="fas fa-equals"></i> Result:
-                    </span>
-                    <span class="card-value">{{ calc.result }}</span>
-                </div>
-                <div class="card-row">
-                    <span class="card-label">
-                        <i class="fas fa-clock"></i> Time:
-                    </span>
-                    <span class="card-value">{{ calc.created_at|date:"H:i" }}</span>
-                </div>
-                <!-- Card action buttons -->
-                <div class="card-actions">
-                    <!-- Favourite toggle -->
-                    <form method="post" action="{% url 'toggle_favourite' calc.pk %}" style="display:inline;">
-                        {% csrf_token %}
-                        <button type="submit" class="btn-favourite-mobile">
-                            {% if calc.favourite %}
-                                <i class="fas fa-star"></i> Favourite
-                            {% else %}
-                                <i class="far fa-star"></i> Add
-                            {% endif %}
-                        </button>
-                    </form>
-                    <!-- Delete -->
-                    <form method="post" action="{% url 'delete_calculation' calc.pk %}" 
-                          onsubmit="return confirm('Delete this calculation?');" 
-                          style="display:inline;">
-                        {% csrf_token %}
-                        <button type="submit" class="btn-delete-mobile">
-                            <i class="fas fa-trash-alt"></i> Delete
-                        </button>
-                    </form>
+                    </div>
                 </div>
             </div>
+            {% endfor %}
         </div>
-        {% endfor %}
-    </div>
 
-    <!-- Pagination -->
-    {% if is_paginated %}
-    <div class="pagination-container">
-        <div class="pagination">
-            {% if page_obj.has_previous %}
-                <a href="?page=1{% if search_query %}&q={{ search_query }}{% endif %}" class="page-link">
-                    <i class="fas fa-angle-double-left"></i> First
-                </a>
-                <a href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}" class="page-link">
-                    <i class="fas fa-angle-left"></i> Prev
-                </a>
-            {% endif %}
-            
-            <span class="current-page">
-                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
-            </span>
-            
-            {% if page_obj.has_next %}
-                <a href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}" class="page-link">
-                    Next <i class="fas fa-angle-right"></i>
-                </a>
-                <a href="?page={{ page_obj.paginator.num_pages }}{% if search_query %}&q={{ search_query }}{% endif %}" class="page-link">
-                    Last <i class="fas fa-angle-double-right"></i>
-                </a>
-            {% endif %}
+        <!-- PAGINATION -->
+        {% if is_paginated %}
+        <div class="pagination-container">
+            <div class="pagination">
+                {% if page_obj.has_previous %}
+                    <a href="?page=1{% if search_query %}&q={{ search_query }}{% endif %}" class="page-link">
+                        <i class="fas fa-angle-double-left"></i> First
+                    </a>
+                    <a href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}" class="page-link">
+                        <i class="fas fa-angle-left"></i> Prev
+                    </a>
+                {% endif %}
+                
+                <span class="current-page">
+                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                </span>
+                
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}" class="page-link">
+                        Next <i class="fas fa-angle-right"></i>
+                    </a>
+                    <a href="?page={{ page_obj.paginator.num_pages }}{% if search_query %}&q={{ search_query }}{% endif %}" class="page-link">
+                        Last <i class="fas fa-angle-double-right"></i>
+                    </a>
+                {% endif %}
+            </div>
         </div>
-    </div>
-    {% endif %}
+        {% endif %}
 
+    <!-- EMPTY STATE -->
     {% else %}
     <div class="empty-history">
         <i class="fas fa-clipboard-list"></i>
@@ -183,4 +235,98 @@
     </div>
     {% endif %}
 </div>
+
+<!-- ===== NOTE EDIT MODAL (Bootstrap 5 compatible) ===== -->
+<div class="modal fade" id="noteModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-sticky-note"></i> Edit Note</h5>
+                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form method="post" id="noteForm" action="">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="noteInput">Note (optional)</label>
+                        <textarea class="form-control" id="noteInput" name="notes" rows="3" placeholder="Add a personal note to this calculation..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Note</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}  <!-- End of content block -->
+
+<!-- ===== EXTRA JAVASCRIPT ===== -->
+{% block extra_js %}
+<script>
+    (function() {
+        // ----- Note Modal Handling (Bootstrap 5 Vanilla JS) -----
+        const noteForm = document.getElementById('noteForm');
+        const noteInput = document.getElementById('noteInput');
+        const noteModalEl = document.getElementById('noteModal');
+
+        // Create a Bootstrap Modal instance once (will be reused)
+        let noteModal = null;
+        if (noteModalEl) {
+            noteModal = new bootstrap.Modal(noteModalEl);
+        }
+
+        /**
+         * Opens the note modal for a given calculation.
+         * @param {number} calcId - The primary key of the calculation.
+         * @param {string} notes - The current note text (or empty).
+         */
+        function openNoteModal(calcId, notes) {
+            if (!noteModal) return;
+            noteForm.action = `/history/update-note/${calcId}/`;
+            noteInput.value = notes || '';
+            noteModal.show();
+        }
+
+        // Attach click events to desktop note edit buttons
+        document.querySelectorAll('.btn-edit-note').forEach(function(btn) {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const calcId = this.getAttribute('data-calc-id');
+                const notes = this.getAttribute('data-notes');
+                openNoteModal(calcId, notes);
+            });
+        });
+
+        // Attach click events to mobile note edit buttons
+        document.querySelectorAll('.btn-edit-note-mobile').forEach(function(btn) {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const calcId = this.getAttribute('data-calc-id');
+                const notes = this.getAttribute('data-notes');
+                openNoteModal(calcId, notes);
+            });
+        });
+
+        // ----- Export Dropdown Toggle (custom) -----
+        const exportBtn = document.querySelector('.dropdown-toggle');
+        const exportMenu = document.getElementById('export-menu');
+        if (exportBtn && exportMenu) {
+            exportBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                exportMenu.classList.toggle('show');
+            });
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!exportBtn.contains(e.target) && !exportMenu.contains(e.target)) {
+                    exportMenu.classList.remove('show');
+                }
+            });
+        }
+    })();
+</script>
 {% endblock %}

@@ -1,3 +1,5 @@
+import csv
+from django.http import HttpResponse, HttpResponseNotAllowed
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views import View
 from django.views.generic import ListView
@@ -5,10 +7,16 @@ from django.contrib.auth import login, authenticate, logout
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.decorators import login_required
-from django.http import HttpResponseNotAllowed
 from django.db.models import Q
 from .forms import RegisterForm, LoginForm, UserUpdateForm, ProfileUpdateForm
 from .models import Calculation, Subscription  # Import the Calculation and Subscription model
+
+# NEW: For PDF Export
+from reportlab.lib.pagesizes import letter, landscape
+from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
+from reportlab.lib import colors
+from reportlab.lib.styles import getSampleStyleSheet
+from io import BytesIO
 
 class CalculatorView(View):
     """
@@ -138,7 +146,8 @@ class HistoryView(LoginRequiredMixin, ListView):
                 Q(num1__icontains=search_query) |
                 Q(num2__icontains=search_query) |
                 Q(result__icontains=search_query) |
-                Q(operation__icontains=search_query)
+                Q(operation__icontains=search_query) |
+                Q(notes__icontains=search_query) # NEW: include notes in search
             )
             # Additional search for operation symbols or names if needed
             # Since operation is stored as 'add', 'subtract', etc., we also search by display name.
@@ -270,7 +279,7 @@ def subscribe(request):
 
 
 
-# ----- NEW: Delete Calculation View -----
+# ----- NEW: Delete Single Calculation View -----
 @login_required
 def delete_calculation(request, pk):
     """
@@ -326,3 +335,166 @@ def clear_history(request):
     Calculation.objects.filter(user=request.user).delete()
     messages.success(request, f"All {count} calculations have been cleared.")
     return redirect('history')
+
+
+# ===================== NEW: Update Notes =====================
+@login_required
+def update_note(request, pk):
+    """
+    Update the notes field of a calculation via POST.
+    Expects 'notes' in POST data.
+    """
+    if request.method != 'POST':
+        return HttpResponseNotAllowed(['POST'])
+    
+    calculation = get_object_or_404(Calculation, pk=pk, user=request.user)
+    notes = request.POST.get('notes', '').strip()
+    calculation.notes = notes if notes else None  # Store None if empty
+    calculation.save()
+    messages.success(request, "Note updated successfully.")
+    return redirect('history')
+
+
+# ===================== NEW: Export CSV =====================
+@login_required
+def export_csv(request):
+    """
+    Export user's calculation history as a CSV file.
+    Respects the current search filter if 'q' is provided.
+    """
+    # Build queryset (same filtering as HistoryView)
+    queryset = Calculation.objects.filter(user=request.user).order_by('-created_at')
+    search_query = request.GET.get('q', '').strip()
+    if search_query:
+        q_filter = (
+            Q(num1__icontains=search_query) |
+            Q(num2__icontains=search_query) |
+            Q(result__icontains=search_query) |
+            Q(operation__icontains=search_query) |
+            Q(notes__icontains=search_query)
+        )
+        operation_display_map = {display.lower(): key for key, display in Calculation.OPERATION_CHOICES}
+        if search_query.lower() in operation_display_map:
+            q_filter |= Q(operation=operation_display_map[search_query.lower()])
+        queryset = queryset.filter(q_filter)
+
+    # Create HttpResponse with CSV header
+    response = HttpResponse(content_type='text/csv')
+    response['Content-Disposition'] = 'attachment; filename="calculation_history.csv"'
+
+    writer = csv.writer(response)
+    # Write header row
+    writer.writerow([
+        'Expression',
+        'Result',
+        'Operation',
+        'Timestamp',
+        'Favourite',
+        'Notes'
+    ])
+
+    # Write data rows
+    for calc in queryset:
+        expression = f"{calc.num1} {calc.get_operation_symbol()} {calc.num2}"
+        operation_display = dict(Calculation.OPERATION_CHOICES).get(calc.operation, calc.operation)
+        writer.writerow([
+            expression,
+            calc.result,
+            operation_display,
+            calc.created_at.strftime('%Y-%m-%d %H:%M:%S'),
+            'Yes' if calc.favourite else 'No',
+            calc.notes or ''
+        ])
+
+    return response
+
+
+# ===================== NEW: Export PDF =====================
+@login_required
+def export_pdf(request):
+    """
+    Export user's calculation history as a PDF document.
+    Uses ReportLab to generate a table with all entries.
+    """
+    # Build queryset (same as CSV)
+    queryset = Calculation.objects.filter(user=request.user).order_by('-created_at')
+    search_query = request.GET.get('q', '').strip()
+    if search_query:
+        q_filter = (
+            Q(num1__icontains=search_query) |
+            Q(num2__icontains=search_query) |
+            Q(result__icontains=search_query) |
+            Q(operation__icontains=search_query) |
+            Q(notes__icontains=search_query)
+        )
+        operation_display_map = {display.lower(): key for key, display in Calculation.OPERATION_CHOICES}
+        if search_query.lower() in operation_display_map:
+            q_filter |= Q(operation=operation_display_map[search_query.lower()])
+        queryset = queryset.filter(q_filter)
+
+    # Create a BytesIO buffer for the PDF
+    buffer = BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=landscape(letter),
+                            rightMargin=30, leftMargin=30,
+                            topMargin=30, bottomMargin=30)
+
+    # Styles
+    styles = getSampleStyleSheet()
+    title_style = styles['Title']
+    header_style = styles['Heading2']
+    normal_style = styles['Normal']
+
+    # Build content
+    elements = []
+
+    # Title
+    elements.append(Paragraph("Calculation History", title_style))
+    elements.append(Spacer(1, 12))
+    if search_query:
+        elements.append(Paragraph(f"Filtered by: {search_query}", normal_style))
+        elements.append(Spacer(1, 12))
+
+    # Prepare table data
+    data = [
+        ['Expression', 'Result', 'Operation', 'Timestamp', 'Favourite', 'Notes']
+    ]
+    for calc in queryset:
+        expression = f"{calc.num1} {calc.get_operation_symbol()} {calc.num2}"
+        operation_display = dict(Calculation.OPERATION_CHOICES).get(calc.operation, calc.operation)
+        data.append([
+            expression,
+            str(calc.result),
+            operation_display,
+            calc.created_at.strftime('%Y-%m-%d %H:%M'),
+            '✓' if calc.favourite else '',
+            calc.notes or ''
+        ])
+
+    # Create table
+    table = Table(data, repeatRows=1)  # Repeat header on each page
+    table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.grey),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, 0), 10),
+        ('BOTTOMPADDING', (0, 0), (-1, 0), 8),
+        ('TOPPADDING', (0, 0), (-1, 0), 8),
+        ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
+        ('GRID', (0, 0), (-1, -1), 0.5, colors.black),
+        ('FONTSIZE', (0, 1), (-1, -1), 8),
+        ('LEADING', (0, 1), (-1, -1), 10),
+    ]))
+
+    elements.append(table)
+    doc.build(elements)
+
+    # Get PDF data from buffer
+    pdf = buffer.getvalue()
+    buffer.close()
+
+    response = HttpResponse(content_type='application/pdf')
+    response['Content-Disposition'] = 'attachment; filename="calculation_history.pdf"'
+    response.write(pdf)
+    return response

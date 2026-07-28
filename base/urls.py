@@ -2,17 +2,24 @@ from django.urls import path
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib.auth import views as auth_views
-from .views import CalculatorView, RegisterView, LoginView, logout_view, HistoryView, profile, subscribe, delete_calculation, toggle_favourite, clear_history  # import the class based-view and New Views
+from .views import CalculatorView, RegisterView, LoginView, logout_view, HistoryView, profile, subscribe, delete_calculation, toggle_favourite, clear_history, update_note, export_csv, export_pdf  # import the class based-view and New Views
 
 urlpatterns = [
     # Home calculator view: Single endpoint handling both form display (GET) and calculation (POST)
     path('', CalculatorView.as_view(), name='calculator'),
 
-    # View for user's calculation history 
+    # View for user's calculation history Management
     path('history/', HistoryView.as_view(), name='history'),
     path('history/delete/<int:pk>/', delete_calculation, name='delete_calculation'),
     path('history/toggle-favourite/<int:pk>/', toggle_favourite, name='toggle_favourite'),
     path('history/clear/', clear_history, name='clear_history'),
+    
+    # NEW: Update note
+    path('history/update-note/<int:pk>/', update_note, name='update_note'),
+    
+    # NEW: Export routes
+    path('history/export/csv/', export_csv, name='export_csv'),
+    path('history/export/pdf/', export_pdf, name='export_pdf'),
     
     # View for user profile
     path('profile/', profile, name='profile'),
